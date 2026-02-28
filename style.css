@@ -1,0 +1,98 @@
+// ================================
+// BASIC CALCULATOR JAVASCRIPT
+// ================================
+
+// Select the display
+const display = document.querySelector(".display");
+
+// Select all buttons
+const buttons = document.querySelectorAll(".btn");
+
+// Variable to store user input
+let currentInput = "";
+
+// Add click event to all buttons
+buttons.forEach(button => {
+    button.addEventListener("click", () => {
+        const value = button.innerText;
+        handleInput(value);
+    });
+});
+
+// Function to handle button input
+function handleInput(value) {
+
+    // Clear button
+    if (value === "C") {
+        currentInput = "";
+        display.value = "";
+        return;
+    }
+
+    // Equals button
+    if (value === "=") {
+        calculateResult();
+        return;
+    }
+
+    const operators = ["+", "-", "*", "/"];
+    const lastChar = currentInput.slice(-1);
+
+    // Prevent multiple operators together
+    if (operators.includes(value) && operators.includes(lastChar)) {
+        return;
+    }
+
+    // Append value
+    currentInput += value;
+    display.value = currentInput;
+}
+
+// Function to calculate result
+function calculateResult() {
+    try {
+        // Division by zero check
+        if (currentInput.includes("/0")) {
+            display.value = "Error";
+            currentInput = "";
+            return;
+        }
+
+        // Evaluate expression (BODMAS supported)
+        const result = eval(currentInput);
+
+        display.value = result;
+        currentInput = result.toString();
+
+    } catch (error) {
+        display.value = "Error";
+        currentInput = "";
+    }
+}
+
+// Keyboard input support
+document.addEventListener("keydown", (event) => {
+    const key = event.key;
+
+    // Numbers and operators
+    if ((key >= "0" && key <= "9") || "+-*/.".includes(key)) {
+        handleInput(key);
+    }
+
+    // Enter key for equals
+    if (key === "Enter") {
+        calculateResult();
+    }
+
+    // Backspace to delete last character
+    if (key === "Backspace") {
+        currentInput = currentInput.slice(0, -1);
+        display.value = currentInput;
+    }
+
+    // Escape key to clear
+    if (key === "Escape") {
+        currentInput = "";
+        display.value = "";
+    }
+});
